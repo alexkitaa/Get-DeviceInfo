@@ -58,7 +58,7 @@ PC-WORKSTATION-02
 ## Project Structure
 
 ```
-computer-inform/
+Get-DeviceInfo/
 ├── Get-DeviceInfo.ps1
 └── README.md
 
@@ -77,7 +77,3 @@ computer-inform/
 * **Author:** Alex Kyalo
 
 * **Release Date:** 10-05-2019
-
-## License
-
-Add a `LICENSE` file or specify your preferred license terms here.
