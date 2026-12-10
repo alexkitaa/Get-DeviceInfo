@@ -1,10 +1,10 @@
 # Get-DeviceInfo
 
-PowerShell inventory script (`Get-DeviceInfo.ps1`) that queries remote Windows machines listed in a CSV file via WMI and exports hardware, operating system, monitor, and network details to a CSV report.
+PowerShell inventory script (`Get-DeviceInfo.ps1`) that queries remote Windows machines listed in a CSV file via WMI and exports hardware, operating system, monitor, and network details to a CSV report. Works best in an Active Directory domain environment.
 
 ## Overview
 
-`Get-DeviceInfo.ps1` reads target hostnames from an input CSV file, loops through each machine using `Get-WmiObject`, collects system and network attributes into a custom object, and writes the sorted results to an output CSV file.
+`Get-DeviceInfo.ps1` reads computer names from an input CSV file, loops through each target machine using `Get-WmiObject`, collects system and network attributes into a custom object, and writes the sorted results to an output CSV file. It is designed to run smoothly in an Active Directory environment where domain credentials, name resolution, and remote WMI/DCOM access are centrally managed.
 
 ## Collected Inventory Fields
 
@@ -27,53 +27,52 @@ PowerShell inventory script (`Get-DeviceInfo.ps1`) that queries remote Windows m
 
 ## Prerequisites
 
-* **OS & Runtime:** Windows PowerShell with `Get-WmiObject` support.
+- **OS & Runtime:** Windows PowerShell with `Get-WmiObject` support.
 
-* **Network & Permissions:** WMI/DCOM reachability and sufficient administrative privileges on target computers.
+- **Environment & Permissions:** Works best in an **Active Directory** environment with domain DNS name resolution, WMI/DCOM reachability, and local administrative privileges on target computers.
 
-* **Input CSV:** A CSV file containing a `ComputerName` column.
+- **Input CSV:** A CSV file with a `ComputerName` column containing computer names (hostnames or FQDNs) of target machines.
 
 Example `comps.csv`:
 
-```
+```csv
 ComputerName
 PC-WORKSTATION-01
 PC-WORKSTATION-02
-
 ```
 
 ## Usage
 
-```
+```powershell
 .\Get-DeviceInfo.ps1 C:\Users\Kitaa\Desktop\comps.csv C:\Users\Kitaa\Desktop\comps-info.csv
-
 ```
 
 ### Parameters
 
-* `infile` (Position `0`, Mandatory): Path to the input CSV containing a `ComputerName` column.
+- `infile` (Position `0`, Mandatory): Path to the input CSV file containing computer names under a `ComputerName` column.
 
-* `outfile` (Position `1`, Mandatory): Path where the output inventory CSV will be saved.
+- `outfile` (Position `1`, Mandatory): Path where the output inventory CSV will be saved.
 
 ## Project Structure
 
-```
+```text
 Get-DeviceInfo/
 ├── Get-DeviceInfo.ps1
 └── README.md
-
 ```
 
 ## Notes & Known Limitations
 
-* **CSV export placement:** `Export-CSV` runs inside the `foreach` loop, rewriting `$outfile` after each host is processed.
+- **Active Directory reliance:** While usable outside a domain if hostnames resolve and WMI/firewall rules permit, the script works best in an Active Directory environment where domain authentication and remote management policies are already aligned.
 
-* **Single-adapter assumption:** `$net` filters adapters with `IPAddress -ne $null`; if a host returns multiple active adapters, `MAC Address` may contain multiple values depending on pipeline behavior.
+- **CSV export placement:** `Export-CSV` runs inside the `foreach` loop, rewriting `$outfile` after each host is processed.
 
-* **Legacy WMI cmdlet:** `Get-WmiObject` is used rather than `Get-CimInstance`, and `Monitor Model` is currently commented out in the script.
+- **Single-adapter assumption:** `$net` filters adapters with `IPAddress -ne $null`; if a host returns multiple active adapters, `MAC Address` may contain multiple values depending on pipeline behavior.
+
+- **Legacy WMI cmdlet:** `Get-WmiObject` is used rather than `Get-CimInstance`, and `Monitor Model` is currently commented out in the script.
 
 ## Author & Release
 
-* **Author:** Alex Kyalo
+- **Author:** Alex Kyalo
 
-* **Release Date:** 10-05-2019
+- **Release Date:** 10-05-2019
